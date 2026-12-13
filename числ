@@ -1,0 +1,119 @@
+#include <iostream>
+#include <Windows.h>
+
+// Формула из 1 задания: E(t) = -2t^2 + 8t + 2
+double E(double t) {
+    return -2 * t * t + 8 * t + 2;
+}
+
+// Формула для 2 задания: E(t) - 9 = 0
+double F(double t) {
+    return -2 * t * t + 8 * t - 7;
+}
+
+// Считаем площадь методом трапеций
+double trap(double a, double b, int n) {
+    double h = (b - a) / n;
+    double sum = (E(a) + E(b)) / 2;
+
+    for (int i = 1; i < n; i++) {
+        sum = sum + E(a + i * h);
+    }
+
+    return sum * h;
+}
+
+// Задание 1: Многочлен Ньютона
+void task1() {
+    system("cls");
+    double t[4] = { 0, 1, 2, 3 };
+    double y[4] = { 2, 8, 10, 8 };
+    double a[4]; // коэффициенты
+    double d[4]; // разности
+
+    for (int i = 0; i < 4; i++) {
+        d[i] = y[i];
+    }
+    a[0] = d[0];
+
+    for (int k = 1; k < 4; k++) {
+        for (int i = 0; i < 4 - k; i++) {
+            d[i] = (d[i + 1] - d[i]) / (t[i + k] - t[i]);
+        }
+        a[k] = d[0];
+    }
+
+    // Считаем значение в точке 1.5
+    double x = 1.5;
+    double res = a[0] + a[1] * (x - t[0]) + a[2] * (x - t[0]) * (x - t[1]) + a[3] * (x - t[0]) * (x - t[1]) * (x - t[2]);
+
+    std::cout << "Коэффициенты:\n";
+    for (int i = 0; i < 4; i++) {
+        std::cout << "a" << i << " = " << a[i] << "\n";
+    }
+    std::cout << "\nЗначение в точке 1.5: " << res << "\n\n";
+}
+
+// Задание 2: Метод половинного деления
+void task2() {
+    system("cls");
+    double a = 1;
+    double b = 2;
+    double c = 0;
+
+    std::cout << "Отрезок: [1; 2]\n\n";
+
+    for (int i = 1; i <= 3; i++) {
+        c = (a + b) / 2;
+        std::cout << "Шаг " << i << ": c = " << c << ", F(c) = " << F(c) << "\n";
+
+        if (F(c) * F(a) < 0) {
+            b = c;
+        } else {
+            a = c;
+        }
+        std::cout << "Новый отрезок: [" << a << "; " << b << "]\n\n";
+    }
+
+    std::cout << "Момент превышения ПДК: " << (a + b) / 2 << " ч.\n";
+    std::cout << "Погрешность: " << (b - a) / 2 << "\n\n";
+}
+
+// Задание 3: Трапеции и правило Рунге
+void task3() {
+    system("cls");
+    double I3 = trap(0, 3, 3);
+    double I6 = trap(0, 3, 6);
+
+    double err = (I6 - I3) / 3;
+    if (err < 0) err = -err; // обычный модуль без библиотек
+
+    double itog = I6 + err;
+
+    std::cout << "При n = 3: I3 = " << I3 << "\n";
+    std::cout << "При n = 6: I6 = " << I6 << "\n";
+    std::cout << "Погрешность по Рунге: " << err << "\n";
+    std::cout << "Уточненная доза: " << itog << "\n\n";
+}
+
+int main() {
+    SetConsoleCP(1251);
+    SetConsoleOutputCP(1251);
+
+    int menu = 0;
+    while (true) {
+        system("cls");
+        std::cout << "1. Задание 1 (Ньютон)\n";
+        std::cout << "2. Задание 2 (Бисекция)\n";
+        std::cout << "3. Задание 3 (Трапеции)\n";
+        std::cout << "0. Выход\n\n";
+        std::cout << "Ввод: ";
+        std::cin >> menu;
+
+        if (menu == 1) { task1(); system("pause"); }
+        if (menu == 2) { task2(); system("pause"); }
+        if (menu == 3) { task3(); system("pause"); }
+        if (menu == 0) { break; }
+    }
+    return 0;
+}
